@@ -11,7 +11,7 @@ pipeline {
 
     parameters {
         string(name: 'IMAGE_TAG', defaultValue: 'latest', description: 'Docker image tag to deploy')
-        string(name: 'GITHUB_REPO_URL', defaultValue: 'https://github.com/Kushagra-agarwal1/devops_notes_manager.git', description: 'URL to clone the repo on the instance')
+        string(name: 'GITHUB_REPO_URL', defaultValue: 'https://github.com/acxcoldblood/flask-devops-notes.git', description: 'URL to clone the repo on the instance')
     }
 
     environment {
