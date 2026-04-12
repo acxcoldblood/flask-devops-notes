@@ -42,9 +42,10 @@ pipeline {
                     # Auto-approve skips the prompt. Ensure you only run this on the main branch!
                     terraform apply -auto-approve
                     
-                    echo "Extracting ECR Repository URL..."
-                    terraform output -raw ecr_repository_url > ../ecr_repo_url.txt
-                    '''
+                     echo "Extracting ECR Repository URL..."
+                     terraform output -raw ecr_repository_url > ../ecr_repo_url.txt
+                     terraform output -raw db_endpoint > ../db_endpoint.txt
+                     '''
                 }
             }
         }
@@ -76,6 +77,7 @@ pipeline {
                 withCredentials([
                     aws(credentialsId: 'aws-credentials', accessKeyVariable: 'AWS_ACCESS_KEY_ID', secretKeyVariable: 'AWS_SECRET_ACCESS_KEY'),
                     string(credentialsId: 'aws-region', variable: 'AWS_DEFAULT_REGION'),
+                    string(credentialsId: 'terraform-db-password', variable: 'DB_PASSWORD'),
                     string(credentialsId: 'flask-secret', variable: 'FLASK_SECRET'),
                     string(credentialsId: 'smtp-user', variable: 'SMTP_USER'),
                     string(credentialsId: 'smtp-password', variable: 'SMTP_PASS')
@@ -88,6 +90,10 @@ if ! command -v jq &> /dev/null; then
 fi
 
 ECR_REPO_URL=$(cat ecr_repo_url.txt)
+DB_ENDPOINT=$(cat db_endpoint.txt)
+DB_HOST=$(echo "$DB_ENDPOINT" | cut -d: -f1)
+DB_PORT=$(echo "$DB_ENDPOINT" | cut -d: -f2)
+DB_PORT=${DB_PORT:-3306}
 
 COMMANDS=$(cat <<EOF
 set -e
@@ -112,10 +118,15 @@ aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --usern
 
 echo "3. Updating App Secrets..."
 # Keep .env idempotent by replacing managed keys on every deploy.
-for key in SECRET_KEY SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_USE_TLS RESET_TOKEN_MAX_AGE IMAGE_TAG ECR_REPO_URL; do
+for key in DB_HOST DB_PORT DB_USER DB_PASSWORD DB_NAME SECRET_KEY SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_USE_TLS RESET_TOKEN_MAX_AGE IMAGE_TAG ECR_REPO_URL; do
   sed -i "/^\\${key}=/d" .env || true
 done
 cat >> .env <<ENV
+DB_HOST=${DB_HOST}
+DB_PORT=${DB_PORT}
+DB_USER=root
+DB_PASSWORD=${DB_PASSWORD}
+DB_NAME=devops_notes
 SECRET_KEY=${FLASK_SECRET}
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
@@ -128,7 +139,7 @@ ECR_REPO_URL=${ECR_REPO_URL}
 ENV
 
 echo "4. Rotating Containers..."
-docker-compose -p "${PROD_COMPOSE_PROJECT}" -f docker-compose.prod.yml pull
+docker-compose -p "${PROD_COMPOSE_PROJECT}" -f docker-compose.prod.yml pull --quiet
 docker-compose -p "${PROD_COMPOSE_PROJECT}" -f docker-compose.prod.yml up -d
 
 echo "5. Migrating Database..."
