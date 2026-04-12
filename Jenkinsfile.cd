@@ -5,6 +5,10 @@ pipeline {
         timeout(time: 30, unit: 'MINUTES')
     }
 
+    tools {
+        terraform 'terraform'
+    }
+
     parameters {
         string(name: 'IMAGE_TAG', defaultValue: 'latest', description: 'Docker image tag to deploy')
         string(name: 'GITHUB_REPO_URL', defaultValue: 'https://github.com/Kushagra-agarwal1/devops_notes_manager.git', description: 'URL to clone the repo on the instance')
@@ -22,23 +26,6 @@ pipeline {
             }
         }
 
-        stage('Terraform Installation') {
-            steps {
-                sh '''
-                if ! command -v terraform &> /dev/null; then
-                    echo "Terraform not found. Downloading v${TF_VERSION}..."
-                    if ! command -v unzip &> /dev/null; then
-                        apt-get update && apt-get install -y unzip || true
-                    fi
-                    curl -fsSL https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip -o terraform.zip
-                    unzip -o terraform.zip
-                    chmod +x terraform
-                fi
-                ./terraform version || terraform version
-                '''
-            }
-        }
-
         stage('Provision Infrastructure (Terraform)') {
             steps {
                 withCredentials([
@@ -48,9 +35,6 @@ pipeline {
                     string(credentialsId: 'terraform-db-password', variable: 'TF_VAR_db_password')
                 ]) {
                     sh '''
-                    # Use downloaded binary if it exists in current dir
-                    export PATH=$PWD:$PATH
-                    
                     cd terraform
                     terraform init
                     
