@@ -1,6 +1,6 @@
 services:
   web:
-    image: acxcoldblood/dnotes:${IMAGE_TAG:?IMAGE_TAG is required}
+    image: ${ECR_REPO_URL:-acxcoldblood/dnotes}:${IMAGE_TAG:?IMAGE_TAG is required}
     restart: always
     env_file:
       - .env
