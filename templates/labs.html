@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Labs | DevOps Notes Manager{% endblock %}
+
+{% block content %}
+<section class="space-y-6">
+  <div class="ui-card p-6">
+    <h1 class="text-2xl font-bold text-white">Labs</h1>
+    <p class="text-zinc-400 mt-2">Run commands in an isolated ephemeral container. Session auto-expires when stopped.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-1 ui-card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm uppercase tracking-wider text-zinc-400">Available Labs</h2>
+        {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('labs.admin_labs') }}" class="text-xs text-accent-400 hover:text-accent-300">Manage</a>
+        {% endif %}
+      </div>
+      {% for key, lab in labs_catalog.items() %}
+      <div class="border border-zinc-800 rounded-lg p-4 mb-3 bg-zinc-950/70 shadow-inner">
+        <h3 class="text-white font-semibold">{{ lab.title }}</h3>
+        <p class="text-sm text-zinc-400 mt-1">{{ lab.description }}</p>
+        <ul class="mt-3 text-xs text-zinc-500 list-disc pl-4 space-y-1">
+          {% for task in lab.tasks %}
+          <li>{{ task.instruction if task.instruction is defined else task }}</li>
+          {% endfor %}
+        </ul>
+        {% if not active_session %}
+        <form method="POST" action="{{ url_for('labs.start') }}" class="mt-4">
+          <input type="hidden" name="lab_key" value="{{ key }}">
+          <button class="w-full ui-btn bg-emerald-600 hover:bg-emerald-500 text-white">
+            Start Lab
+          </button>
+        </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="lg:col-span-2 ui-card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-sm uppercase tracking-wider text-zinc-400">Terminal</h2>
+        {% set last_entry = history[-1] if history else none %}
+        {% if active_session and last_entry %}
+          <span class="lab-status-badge {{ 'success' if last_entry.exit_code == 0 else 'error' }}">
+            {{ 'Ready' if last_entry.exit_code == 0 else 'Last Command Failed' }}
+          </span>
+        {% elif active_session %}
+          <span class="lab-status-badge">Session Active</span>
+        {% endif %}
+        {% if active_session %}
+        <form method="POST" action="{{ url_for('labs.stop') }}">
+          <button class="ui-btn ui-btn-danger">Stop Session</button>
+        </form>
+        {% endif %}
+      </div>
+
+      {% if active_session %}
+      <div class="text-xs text-zinc-500 mb-3 leading-6">
+        Session: <span class="text-zinc-300 font-mono">{{ active_session.id }}</span><br>
+        Current Dir: <span class="text-zinc-300 font-mono">{{ active_session.current_dir }}</span>
+      </div>
+
+      {% if active_lab %}
+      {% set total = (progress.total_steps if progress and progress.total_steps else (active_lab.tasks|length)) %}
+      {% set completed = (progress.completed_steps if progress else 0) %}
+      <div class="rounded-lg border border-zinc-800 bg-zinc-950/60 p-4 mb-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold text-zinc-200">Guided Questions: {{ active_lab.title }}</h3>
+          <span class="text-xs text-zinc-400">{{ completed }}/{{ total }} passed</span>
+        </div>
+        {% if progress and progress.status == 'completed' %}
+          <div class="text-emerald-300 text-sm">You successfully passed all cases in this lab.</div>
+        {% elif current_task %}
+          <div class="text-zinc-300 text-sm mb-1">Question {{ current_task.step_order }}:</div>
+          <div class="text-zinc-100 text-sm">{{ current_task.instruction }}</div>
+          {% if current_task.hint %}
+          <div class="text-zinc-500 text-xs mt-2">Hint: {{ current_task.hint }}</div>
+          {% endif %}
+        {% else %}
+          <div class="text-zinc-400 text-sm">Run commands to progress through questions.</div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('labs.run_command') }}" class="flex gap-2 mb-4" id="labCommandForm">
+        <input
+          id="labCommandInput"
+          type="text"
+          name="command"
+          placeholder="e.g. pwd"
+          class="ui-input flex-1"
+          required
+          autocomplete="off"
+        >
+        <button class="ui-btn ui-btn-primary" id="labRunButton">Run</button>
+      </form>
+
+      <div class="flex items-center justify-end gap-2 mb-2">
+        <button type="button" class="ui-btn ui-btn-ghost h-8 text-[11px]" id="labCopyOutput">Copy Output</button>
+        <button type="button" class="ui-btn ui-btn-ghost h-8 text-[11px]" id="labClearOutput">Clear View</button>
+      </div>
+
+      <div class="lab-terminal custom-scrollbar" id="labTerminal">
+        {% if history %}
+          {% for row in history %}
+            <div class="text-emerald-400 mb-1">$ {{ row.command_text }}</div>
+            {% if row.stdout %}
+            <pre class="whitespace-pre-wrap text-zinc-200 mb-2">{{ row.stdout }}</pre>
+            {% endif %}
+            {% if row.stderr %}
+            <pre class="whitespace-pre-wrap text-red-400 mb-2">{{ row.stderr }}</pre>
+            {% endif %}
+            <div class="text-zinc-600 mb-4">exit={{ row.exit_code }} | {{ row.created_at }}</div>
+          {% endfor %}
+        {% else %}
+          <div class="text-zinc-500">No commands executed yet. Run your first command above.</div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="lab-empty">
+        Start a lab to open the terminal.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/labs.js') }}"></script>
+{% endblock %}

@@ -13,6 +13,26 @@ services:
       timeout: 5s
       retries: 20
 
+  lab-orchestrator:
+    build:
+      context: ./lab-orchestrator
+    image: dnotes-lab-orchestrator
+    restart: always
+    environment:
+      LAB_ORCHESTRATOR_TOKEN: ${LAB_ORCHESTRATOR_TOKEN:-local-dev-token}
+      LAB_RUNNER_IMAGE: ${LAB_RUNNER_IMAGE:-ubuntu:22.04}
+      LAB_SESSION_TTL_SECONDS: ${LAB_SESSION_TTL_SECONDS:-3600}
+      LAB_EXEC_TIMEOUT_SECONDS: ${LAB_EXEC_TIMEOUT_SECONDS:-4}
+      LAB_MAX_STDOUT_BYTES: ${LAB_MAX_STDOUT_BYTES:-8000}
+      LAB_MAX_STDERR_BYTES: ${LAB_MAX_STDERR_BYTES:-4000}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7000/health', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
   web:
     build: .
     image: dnotes
@@ -21,6 +41,10 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+      lab-orchestrator:
+        condition: service_healthy
     environment:
       DB_HOST: mysql
       DB_PORT: 3306
+      LAB_ORCHESTRATOR_URL: http://lab-orchestrator:7000
+      LAB_ORCHESTRATOR_TOKEN: ${LAB_ORCHESTRATOR_TOKEN:-local-dev-token}

@@ -1,7 +1,7 @@
-from flask import Flask
-from app.routes import main
 import os
-from app.db import init_db
+from flask import Flask
+from app.core.db import init_db
+from app.features.notes import main
 
 
 def create_app():
@@ -41,16 +41,19 @@ def create_app():
 
     @login_manager.user_loader
     def load_user(user_id):
-        from app.user import User
+        from app.features.users import User
         return User.get(int(user_id))
 
     app.register_blueprint(main)
     
-    from app.auth import auth as auth_blueprint
+    from app.features.auth import auth as auth_blueprint
     app.register_blueprint(auth_blueprint)
 
-    from app.api import api as api_blueprint
+    from app.features.api import api as api_blueprint
     app.register_blueprint(api_blueprint, url_prefix='/api')
+
+    from app.features.labs import labs as labs_blueprint
+    app.register_blueprint(labs_blueprint)
    
 
     # Initialize the database

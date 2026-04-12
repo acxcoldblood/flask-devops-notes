@@ -1,28 +1,27 @@
 {% extends "base_public.html" %}
 
-{% block title %}DevNotes - DevOps Notes Manager{% endblock %}
+{% block title %}DevNotes - Notes + Labs for DevOps{% endblock %}
 
 {% block content %}
-<!-- ================= HERO ================= -->
 <section class="relative overflow-hidden mesh-bg">
   <div class="absolute inset-0 bg-grid-white opacity-50"></div>
   <div class="absolute inset-0 pointer-events-none bg-gradient-to-b from-zinc-950/10 via-transparent to-zinc-950/40"></div>
 
   <div class="relative max-w-7xl mx-auto px-6 pt-24 pb-10">
     <div class="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-start">
-      <!-- Copy -->
       <div>
         <div class="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
           <span class="w-2 h-2 rounded-full bg-accent-500"></span>
-          DevNotes Ops Ledger
+          DevNotes Workspace
         </div>
 
         <h1 class="mt-6 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.05]">
-          A fast, private knowledge system for DevOps teams.
+          Capture DevOps knowledge and practice it in Labs.
         </h1>
 
         <p class="mt-6 text-lg text-zinc-400 leading-relaxed max-w-2xl">
-          Capture commands, deployment notes, and configs in a structured, searchable space. Built for engineers who want less noise and more signal.
+          Store notes, runbooks, and command snippets in one place, then test Linux workflows in isolated lab sandboxes.
+          Built for engineers who learn by doing.
         </p>
 
         <div class="mt-8 flex flex-col sm:flex-row items-start gap-3">
@@ -33,14 +32,14 @@
             Sign In
           </a>
           <a href="#features" class="inline-flex items-center justify-center px-6 py-3 rounded-lg border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-600 transition-colors">
-            System Details
+            Explore Platform
           </a>
         </div>
 
         <div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div class="rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-3">
             <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Latency</div>
-            <div class="mt-2 text-lg font-mono text-white">&lt; 200ms</div>
+            <div class="mt-2 text-lg font-mono text-white">< 200ms</div>
           </div>
           <div class="rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-3">
             <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Search</div>
@@ -48,47 +47,42 @@
           </div>
           <div class="rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-3">
             <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Privacy</div>
-            <div class="mt-2 text-lg font-mono text-white">Per‑user</div>
+            <div class="mt-2 text-lg font-mono text-white">Per-user</div>
           </div>
           <div class="rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-3">
-            <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Export</div>
-            <div class="mt-2 text-lg font-mono text-white">API Token</div>
+            <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Labs</div>
+            <div class="mt-2 text-lg font-mono text-white">Container Sandbox</div>
           </div>
         </div>
       </div>
 
-      <!-- System Map -->
       <div class="rounded-2xl border border-zinc-800 bg-zinc-950/60 p-6 shadow-2xl">
         <div class="flex items-center justify-between">
           <div class="text-xs uppercase tracking-widest text-zinc-500 font-semibold">System Map</div>
-          <div class="text-[11px] font-mono text-zinc-500">v1.0</div>
+          <div class="text-[11px] font-mono text-zinc-500">v1.2</div>
         </div>
 
         <div class="mt-6 grid gap-4">
           <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-            <div class="text-[11px] uppercase tracking-wider text-zinc-500">Pipeline</div>
-            <div class="mt-3 font-mono text-sm text-zinc-200">
-              client → nginx → gunicorn → mysql
-            </div>
-            <div class="mt-2 text-xs text-zinc-400">Reverse proxy + isolated services.</div>
+            <div class="text-[11px] uppercase tracking-wider text-zinc-500">Core Pipeline</div>
+            <div class="mt-3 font-mono text-sm text-zinc-200">client -> nginx -> gunicorn -> mysql</div>
+            <div class="mt-2 text-xs text-zinc-400">Notes API and auth with isolated service boundaries.</div>
           </div>
 
           <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-            <div class="text-[11px] uppercase tracking-wider text-zinc-500">Index</div>
+            <div class="text-[11px] uppercase tracking-wider text-zinc-500">Labs Runtime</div>
+            <div class="mt-3 font-mono text-sm text-zinc-200">web -> lab-orchestrator -> ephemeral ubuntu</div>
+            <div class="mt-2 text-xs text-zinc-400">Token-gated command execution with hardened limits.</div>
+          </div>
+
+          <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+            <div class="text-[11px] uppercase tracking-wider text-zinc-500">Knowledge Index</div>
             <div class="mt-3 flex flex-wrap gap-2">
-              <span class="px-2 py-0.5 rounded-full text-[11px] border border-zinc-800 bg-zinc-950/60 text-zinc-300">#mysql</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] border border-zinc-800 bg-zinc-950/60 text-zinc-300">#linux</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] border border-zinc-800 bg-zinc-950/60 text-zinc-300">#docker</span>
               <span class="px-2 py-0.5 rounded-full text-[11px] border border-zinc-800 bg-zinc-950/60 text-zinc-300">#k8s</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] border border-zinc-800 bg-zinc-950/60 text-zinc-300">#terraform</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] border border-zinc-800 bg-zinc-950/60 text-zinc-300">#alerts</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] border border-zinc-800 bg-zinc-950/60 text-zinc-300">#cicd</span>
             </div>
-          </div>
-
-          <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-            <div class="text-[11px] uppercase tracking-wider text-zinc-500">Sample Entry</div>
-            <div class="mt-3 font-mono text-sm text-zinc-200">
-              $ kubectl rollout status deploy/api
-            </div>
-            <div class="mt-2 text-xs text-zinc-400">Saved with context, linkable, shareable.</div>
           </div>
         </div>
       </div>
@@ -96,15 +90,14 @@
   </div>
 </section>
 
-<!-- ================= FEATURES ================= -->
 <section id="features" class="py-20 border-t border-zinc-900">
   <div class="max-w-7xl mx-auto px-6">
     <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-10 items-start">
       <div>
         <div class="text-xs uppercase tracking-widest text-zinc-500 font-semibold">Signal over noise</div>
-        <h2 class="mt-4 text-3xl sm:text-4xl font-bold text-white">Designed like an ops console</h2>
+        <h2 class="mt-4 text-3xl sm:text-4xl font-bold text-white">One place to document and practice</h2>
         <p class="mt-4 text-zinc-400 text-lg">
-          Fast input, clean tagging, and the right amount of metadata. No fluffy UI. Just a system that remembers what you deployed and why.
+          Fast note capture, rich search, and isolated labs for hands-on practice. Your team gets shared knowledge plus a safe place to test commands.
         </p>
       </div>
 
@@ -115,14 +108,14 @@
           <div class="mt-2 text-sm text-zinc-400">Filter by tag, category, or command prefix.</div>
         </div>
         <div class="rounded-xl border border-zinc-800 bg-zinc-950/70 p-5">
-          <div class="text-xs uppercase tracking-wider text-zinc-500">Audit Trail</div>
-          <div class="mt-2 text-white font-semibold">Notes with context</div>
-          <div class="mt-2 text-sm text-zinc-400">Store the why next to the what.</div>
+          <div class="text-xs uppercase tracking-wider text-zinc-500">Labs</div>
+          <div class="mt-2 text-white font-semibold">Practice in isolation</div>
+          <div class="mt-2 text-sm text-zinc-400">Run Linux commands inside ephemeral containers.</div>
         </div>
         <div class="rounded-xl border border-zinc-800 bg-zinc-950/70 p-5">
-          <div class="text-xs uppercase tracking-wider text-zinc-500">Shareable</div>
-          <div class="mt-2 text-white font-semibold">Public links</div>
-          <div class="mt-2 text-sm text-zinc-400">Expose a single note without exposing your workspace.</div>
+          <div class="text-xs uppercase tracking-wider text-zinc-500">Security</div>
+          <div class="mt-2 text-white font-semibold">Session-scoped access</div>
+          <div class="mt-2 text-sm text-zinc-400">Command policy, resource limits, and per-user session ownership.</div>
         </div>
         <div class="rounded-xl border border-zinc-800 bg-zinc-950/70 p-5">
           <div class="text-xs uppercase tracking-wider text-zinc-500">Automation</div>
@@ -134,7 +127,6 @@
   </div>
 </section>
 
-<!-- ================= HOW IT WORKS ================= -->
 <section class="py-20 border-t border-zinc-900">
   <div class="max-w-7xl mx-auto px-6">
     <div class="grid lg:grid-cols-3 gap-6">
@@ -150,20 +142,19 @@
       </div>
       <div class="rounded-xl border border-zinc-800 bg-zinc-950/70 p-6">
         <div class="text-xs uppercase tracking-widest text-zinc-500">03</div>
-        <div class="mt-3 text-white font-semibold">Ship</div>
-        <div class="mt-2 text-sm text-zinc-400">Share or automate access via tokenized API.</div>
+        <div class="mt-3 text-white font-semibold">Practice</div>
+        <div class="mt-2 text-sm text-zinc-400">Use Labs to validate commands before production use.</div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ================= CTA ================= -->
 <section class="py-16 border-t border-zinc-900">
   <div class="max-w-5xl mx-auto px-6">
     <div class="rounded-2xl border border-zinc-800 bg-zinc-950/80 p-10 sm:p-12 text-center">
       <h2 class="text-3xl sm:text-4xl font-extrabold text-white">Build your ops memory</h2>
       <p class="mt-4 text-zinc-400 text-lg max-w-2xl mx-auto">
-        Run locally with Docker or deploy it anywhere. Your notes remain private by default.
+        Capture what you learn, then practice it in safe labs. Run locally with Docker or deploy anywhere.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
         <a href="{{ url_for('auth.register') }}" class="inline-flex items-center justify-center px-8 py-3 rounded-lg bg-accent-600 text-white font-semibold hover:bg-accent-500 transition-colors">

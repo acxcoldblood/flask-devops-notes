@@ -165,6 +165,25 @@ Open browser:
 
 - `http://localhost:5000`
 
+### Labs Admin Login (Questions/Answers Authoring)
+
+1. Register a normal user from `/register`.
+2. Promote that account to admin from the project root:
+
+```powershell
+python scripts/set_admin.py --email your_email@example.com
+```
+
+3. Login at:
+
+- `http://localhost:5000/admin/login`
+
+4. Open labs admin panel:
+
+- `http://localhost:5000/admin/labs`
+
+From there you can create scenarios and add step-by-step questions with expected answers.
+
 ## EC2 Replication (Production-Style)
 
 This path uses the existing `docker-compose.prod.yml` and pulls image `acxcoldblood/dnotes:${IMAGE_TAG}`.
