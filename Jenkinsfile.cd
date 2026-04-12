@@ -93,12 +93,18 @@ COMMANDS=$(cat <<EOF
 set -e
 APP_DIR="/opt/app"
 export HOME="\${HOME:-/root}"
+mkdir -p \\$APP_DIR
 cd \\$APP_DIR
 
-echo "1. Pulling latest configurations..."
+echo "1. Preparing deployment files..."
 if [ ! -f "\\$APP_DIR/docker-compose.prod.yml" ]; then
-  echo "Missing \\$APP_DIR/docker-compose.prod.yml on instance. Bootstrap app files once before image-only deploy."
-  exit 1
+  echo "Bootstrap: runtime files missing in \\$APP_DIR, cloning from ${GITHUB_REPO_URL}"
+  rm -rf /tmp/dnotes-bootstrap
+  git clone --depth 1 ${GITHUB_REPO_URL} /tmp/dnotes-bootstrap
+  cp /tmp/dnotes-bootstrap/docker-compose.prod.yml \\$APP_DIR/docker-compose.prod.yml
+  rm -rf \\$APP_DIR/nginx
+  cp -r /tmp/dnotes-bootstrap/nginx \\$APP_DIR/nginx
+  rm -rf /tmp/dnotes-bootstrap
 fi
 
 echo "2. Authorising with ECR..."
