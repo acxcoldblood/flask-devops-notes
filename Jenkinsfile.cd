@@ -83,6 +83,10 @@ pipeline {
                     sh '''
 set -eo pipefail
 
+if ! command -v jq &> /dev/null; then
+    apt-get update && apt-get install -y jq
+fi
+
 ECR_REPO_URL=$(cat ecr_repo_url.txt)
 
 COMMANDS=$(cat <<EOF
@@ -138,7 +142,10 @@ exit 1
 EOF
 )
 
-COMMANDS_JSON=$(env COMMANDS="$COMMANDS" python3 -c 'import json,os;print(json.dumps({"commands": [c for c in os.environ["COMMANDS"].splitlines() if c.strip()!=""]}))')
+EOF
+)
+
+COMMANDS_JSON=$(jq -n --arg cmd "$COMMANDS" '{"commands": [$cmd]}')
 
 echo "Dispatching deployment script to Auto Scaling Group instances via AWS SSM..."
 COMMAND_ID=$(aws ssm send-command \
