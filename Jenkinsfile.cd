@@ -108,7 +108,10 @@ echo "2. Authorising with ECR..."
 aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --username AWS --password-stdin ${ECR_REPO_URL}
 
 echo "3. Updating App Secrets..."
-sed -i '/SECRET_KEY/d' .env || true
+# Keep .env idempotent by replacing managed keys on every deploy.
+for key in SECRET_KEY SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_USE_TLS RESET_TOKEN_MAX_AGE IMAGE_TAG ECR_REPO_URL; do
+  sed -i "/^${key}=/d" .env || true
+done
 cat >> .env <<ENV
 SECRET_KEY=${FLASK_SECRET}
 SMTP_HOST=smtp.gmail.com
@@ -142,14 +145,17 @@ exit 1
 EOF
 )
 
-EOF
-)
-
 COMMANDS_JSON=$(jq -n --arg cmd "$COMMANDS" '{"commands": [$cmd]}')
+
+INSTANCE_ID=$(aws ec2 describe-instances --filters "Name=tag:Name,Values=devops-notes-prod-instance" "Name=instance-state-name,Values=running" --query "Reservations[0].Instances[0].InstanceId" --output text)
+if [ -z "$INSTANCE_ID" ] || [ "$INSTANCE_ID" = "None" ]; then
+  echo "No running EC2 instance found with tag Name=devops-notes-prod-instance"
+  exit 1
+fi
 
 echo "Dispatching deployment script to Auto Scaling Group instances via AWS SSM..."
 COMMAND_ID=$(aws ssm send-command \
-  --targets "Key=tag:Name,Values=devops-notes-prod-instance" \
+  --instance-ids "$INSTANCE_ID" \
   --document-name "AWS-RunShellScript" \
   --comment "Deploy from CI" \
   --parameters "$COMMANDS_JSON" \
@@ -157,9 +163,8 @@ COMMAND_ID=$(aws ssm send-command \
   --output text)
 
 sleep 5
-aws ssm wait command-executed --command-id "$COMMAND_ID" --targets "Key=tag:Name,Values=devops-notes-prod-instance"
+aws ssm wait command-executed --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID"
 
-INSTANCE_ID=$(aws ec2 describe-instances --filters "Name=tag:Name,Values=devops-notes-prod-instance" "Name=instance-state-name,Values=running" --query "Reservations[0].Instances[0].InstanceId" --output text)
 STATUS=$(aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" --query "Status" --output text)
 
 if [ "$STATUS" != "Success" ]; then
