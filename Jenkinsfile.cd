@@ -81,20 +81,20 @@ pipeline {
                     string(credentialsId: 'smtp-password', variable: 'SMTP_PASS')
                 ]) {
                     sh '''
-set -euo pipefail
+set -eo pipefail
 
 ECR_REPO_URL=$(cat ecr_repo_url.txt)
 
 COMMANDS=$(cat <<EOF
 set -e
 APP_DIR="/opt/app"
-cd \$APP_DIR
+cd \\$APP_DIR
 
 echo "1. Pulling latest configurations..."
-git config --global --add safe.directory \$APP_DIR
-if [ ! -d "\$APP_DIR/.git" ]; then
+git config --global --add safe.directory \\$APP_DIR
+if [ ! -d "\\$APP_DIR/.git" ]; then
   git clone ${GITHUB_REPO_URL} tmp_dir
-  mv tmp_dir/.git \$APP_DIR/
+  mv tmp_dir/.git \\$APP_DIR/
   rm -rf tmp_dir
 fi
 git fetch origin main
@@ -105,7 +105,7 @@ aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --usern
 
 echo "3. Updating App Secrets..."
 sed -i '/SECRET_KEY/d' .env || true
-cat >> .env <<'ENV'
+cat >> .env <<ENV
 SECRET_KEY=${FLASK_SECRET}
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
@@ -125,7 +125,7 @@ echo "5. Migrating Database..."
 docker-compose -p "${PROD_COMPOSE_PROJECT}" exec -T web python scripts/migrate.py || echo "Warning: migrations failed."
 
 echo "6. Health Check..."
-for i in \$(seq 1 15); do
+for i in \\$(seq 1 15); do
   if curl -fsS http://localhost/health > /dev/null; then
     echo "Health check passed!"
     exit 0
