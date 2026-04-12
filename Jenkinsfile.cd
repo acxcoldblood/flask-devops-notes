@@ -92,17 +92,17 @@ ECR_REPO_URL=$(cat ecr_repo_url.txt)
 COMMANDS=$(cat <<EOF
 set -e
 APP_DIR="/opt/app"
+export HOME="\${HOME:-/root}"
 cd \\$APP_DIR
 
 echo "1. Pulling latest configurations..."
-git config --global --add safe.directory \\$APP_DIR
 if [ ! -d "\\$APP_DIR/.git" ]; then
   git clone ${GITHUB_REPO_URL} tmp_dir
   mv tmp_dir/.git \\$APP_DIR/
   rm -rf tmp_dir
 fi
-git fetch origin main
-git reset --hard origin/main
+git -c safe.directory=\\$APP_DIR fetch origin main
+git -c safe.directory=\\$APP_DIR reset --hard origin/main
 
 echo "2. Authorising with ECR..."
 aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --username AWS --password-stdin ${ECR_REPO_URL}
