@@ -110,7 +110,7 @@ aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --usern
 echo "3. Updating App Secrets..."
 # Keep .env idempotent by replacing managed keys on every deploy.
 for key in SECRET_KEY SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_USE_TLS RESET_TOKEN_MAX_AGE IMAGE_TAG ECR_REPO_URL; do
-  sed -i "/^${key}=/d" .env || true
+  sed -i "/^\\${key}=/d" .env || true
 done
 cat >> .env <<ENV
 SECRET_KEY=${FLASK_SECRET}
@@ -163,17 +163,25 @@ COMMAND_ID=$(aws ssm send-command \
   --output text)
 
 sleep 5
+set +e
 aws ssm wait command-executed --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID"
+WAIT_EXIT=$?
+set -e
 
 STATUS=$(aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" --query "Status" --output text)
+STDERR_CONTENT=$(aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" --query "StandardErrorContent" --output text || true)
+STDOUT_CONTENT=$(aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" --query "StandardOutputContent" --output text || true)
 
-if [ "$STATUS" != "Success" ]; then
-  echo "Deploy Action Failed! Status: $STATUS"
-  aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" --query "StandardErrorContent" --output text
+if [ "$WAIT_EXIT" -ne 0 ] || [ "$STATUS" != "Success" ]; then
+  echo "Deploy Action Failed! WaitExit: $WAIT_EXIT, Status: $STATUS"
+  echo "----- SSM STDERR -----"
+  echo "$STDERR_CONTENT"
+  echo "----- SSM STDOUT -----"
+  echo "$STDOUT_CONTENT"
   exit 1
 else
   echo "Deploy Complete!"
-  aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" --query "StandardOutputContent" --output text
+  echo "$STDOUT_CONTENT"
 fi
 '''
                 }
