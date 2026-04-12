@@ -99,8 +99,8 @@ document.addEventListener('keydown', function(e) {
 });
 
 if (searchInput) {
-  // Auto-focus on desktop (if width > 768px)
-  if (window.innerWidth > 768) {
+  // Auto-focus only on dashboard notes page, not globally
+  if (window.innerWidth > 768 && document.getElementById("notesGrid")) {
      searchInput.focus();
   }
   
@@ -264,6 +264,7 @@ document.querySelectorAll(".tag").forEach((tag) => {
 
 function filterNotes(searchTerm, category) {
   const cards = document.querySelectorAll(".feature-card");
+  let visibleCount = 0;
 
   cards.forEach((card) => {
     const text = card.textContent.toLowerCase();
@@ -281,9 +282,15 @@ function filterNotes(searchTerm, category) {
     const matchesCategory =
       category === "all" || cardCategory === category;
 
-    card.style.display =
-      matchesSearch && matchesCategory ? "block" : "none";
+    const visible = matchesSearch && matchesCategory;
+    card.style.display = visible ? "block" : "none";
+    if (visible) visibleCount += 1;
   });
+
+  const filteredEmpty = document.getElementById("notesFilteredEmpty");
+  if (filteredEmpty) {
+    filteredEmpty.classList.toggle("hidden", visibleCount !== 0);
+  }
 
   // Apply sorting after filtering
   sortNotes(currentSort);

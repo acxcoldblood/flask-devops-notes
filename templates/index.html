@@ -7,85 +7,87 @@ Home - DevOps Notes Manager
 {% block content %}
 
 <!-- ================= DASHBOARD HEADER ================= -->
-<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-    <div>
-        <h1 class="text-3xl font-bold text-white tracking-tight">Dashboard</h1>
-        <p class="text-zinc-400 mt-1">Overview of your DevOps snippets and configurations.</p>
-    </div>
-    <!-- Quick Action / potentially redundant if form is inline, but keeping for mobile -->
-    <a href="#add-note-card" class="md:hidden inline-flex items-center px-4 py-2 bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium rounded-lg transition-colors shadow-lg shadow-accent-900/20">
-        <span>＋ New Note</span>
-    </a>
-</div>
-
-<!-- ================= STATS ROW ================= -->
-<section class="dashboard-stats mb-10">
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-    <!-- Stat Card 1 -->
-    <div class="bg-zinc-900/50 backdrop-blur border border-zinc-800 rounded-lg p-3 shadow-sm group hover:border-zinc-700 hover:ring-1 hover:ring-zinc-800 transition-all duration-300">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center group-hover:scale-105 transition-transform duration-300 shadow-inner"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 4h7l5 5v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M14 4v5h5"/></svg></div>
-        <div>
-          <h3 class="text-xl font-bold text-white font-mono">{{ total_notes }}</h3>
-          <p class="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">Total Notes</p>
-        </div>
+<section class="mb-8">
+  <div class="rounded-xl border border-zinc-800 bg-zinc-900/70 px-6 py-5 shadow-sm">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Dashboard</h1>
+        <p class="text-zinc-400 mt-1">Your DevOps workspace: quick capture, quick recall, quick execution.</p>
       </div>
-    </div>
-
-    <!-- Stat Card 2 -->
-    <div class="bg-zinc-900/50 backdrop-blur border border-zinc-800 rounded-lg p-3 shadow-sm group hover:border-zinc-700 hover:ring-1 hover:ring-zinc-800 transition-all duration-300">
-      <div class="flex items-center gap-3">
-         <div class="w-9 h-9 rounded-md bg-green-500/10 text-green-400 border border-green-500/20 flex items-center justify-center group-hover:scale-105 transition-transform duration-300 shadow-inner"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 14v4"/><path d="M11 10v8"/><path d="M15 6v12"/></svg></div>
-        <div>
-          <h3 class="text-xl font-bold text-white font-mono">{{ category_counts|length }}</h3>
-          <p class="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">Categories</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Stat Card 3 -->
-    <div class="bg-zinc-900/50 backdrop-blur border border-zinc-800 rounded-lg p-3 shadow-sm group hover:border-zinc-700 hover:ring-1 hover:ring-zinc-800 transition-all duration-300">
-      <div class="flex items-center gap-3">
-         <div class="w-9 h-9 rounded-md bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 flex items-center justify-center group-hover:scale-105 transition-transform duration-300 shadow-inner"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 7h7l7 7-7 7-7-7z"/><circle cx="10" cy="10" r="1"/></svg></div>
-        <div>
-          <h3 class="text-xl font-bold text-white font-mono">{{ popular_tags|length }}</h3>
-          <p class="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">Tags</p>
-        </div>
-      </div>
-    </div>
-    
-    <!-- Stat Card 4 -->
-    <div class="bg-zinc-900/50 backdrop-blur border border-zinc-800 rounded-lg p-3 shadow-sm group hover:border-zinc-700 hover:ring-1 hover:ring-zinc-800 transition-all duration-300">
-      <div class="flex items-center gap-3">
-         <div class="w-9 h-9 rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center group-hover:scale-105 transition-transform duration-300 shadow-inner"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l2.7 5.5 6.1.9-4.4 4.2 1 6-5.4-2.9-5.4 2.9 1-6L3.2 9.4l6.1-.9z"/></svg></div>
-        <div>
-          <h3 class="text-xl font-bold text-white font-mono">{{ recent_notes|length }}</h3>
-          <p class="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">Recent</p>
-        </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="#add-note-card" class="inline-flex items-center px-4 py-2 rounded-lg bg-accent-600 hover:bg-accent-500 text-white text-sm font-semibold transition-colors">New Snippet</a>
+        <a href="{{ url_for('labs.home') }}" class="inline-flex items-center px-4 py-2 rounded-lg border border-zinc-700 text-zinc-200 hover:bg-zinc-800 text-sm font-semibold transition-colors">Open Labs</a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ================= RECENT ACTIVITY ================= -->
+<!-- ================= KPI ROW ================= -->
+<section class="dashboard-stats mb-8">
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+    <div class="bg-zinc-900/50 border border-zinc-800 rounded-lg p-4 hover:border-zinc-700 transition-colors">
+      <p class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Total Notes</p>
+      <p class="mt-2 text-2xl font-mono text-white">{{ total_notes }}</p>
+      <p class="mt-1 text-xs text-zinc-500">Saved snippets in your workspace</p>
+    </div>
+    <div class="bg-zinc-900/50 border border-zinc-800 rounded-lg p-4 hover:border-zinc-700 transition-colors">
+      <p class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Categories</p>
+      <p class="mt-2 text-2xl font-mono text-white">{{ category_counts|length }}</p>
+      <p class="mt-1 text-xs text-zinc-500">Classification coverage</p>
+    </div>
+    <div class="bg-zinc-900/50 border border-zinc-800 rounded-lg p-4 hover:border-zinc-700 transition-colors">
+      <p class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Popular Tags</p>
+      <p class="mt-2 text-2xl font-mono text-white">{{ popular_tags|length }}</p>
+      <p class="mt-1 text-xs text-zinc-500">Top labels detected</p>
+    </div>
+    <div class="bg-zinc-900/50 border border-zinc-800 rounded-lg p-4 hover:border-zinc-700 transition-colors">
+      <p class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Recent Activity</p>
+      <p class="mt-2 text-2xl font-mono text-white">{{ recent_notes|length }}</p>
+      <p class="mt-1 text-xs text-zinc-500">Latest snippets snapshot</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INSIGHTS ================= -->
 <section class="mb-10">
-  <div class="bg-zinc-900/40 border border-zinc-800 rounded-xl p-5 shadow-sm">
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="text-sm font-semibold text-zinc-200 uppercase tracking-wider">Recent Notes</h3>
-      <a href="#notes-section" class="text-xs text-zinc-400 hover:text-white transition-colors">Jump to notes</a>
-    </div>
-    {% if recent_notes %}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-      {% for note in recent_notes %}
-      <div class="bg-zinc-950/70 border border-zinc-800 rounded-lg px-4 py-3 hover:border-zinc-700 transition-colors">
-        <div class="text-sm font-semibold text-zinc-100 truncate">{{ note.command }}</div>
-        <div class="text-xs text-zinc-500 mt-1 line-clamp-1">{{ note.category or 'Uncategorized' }}</div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div class="bg-zinc-900/40 border border-zinc-800 rounded-xl p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold text-zinc-200 uppercase tracking-wider">Category Distribution</h3>
+        <span class="text-xs text-zinc-500">{{ category_counts|length }} categories</span>
       </div>
-      {% endfor %}
+      {% if category_counts %}
+      <div class="space-y-2">
+        {% for cat, count in category_counts.items() %}
+        <div class="flex items-center justify-between text-sm border border-zinc-800/70 rounded-md px-3 py-2 bg-zinc-950/40">
+          <span class="text-zinc-300">{{ cat|title }}</span>
+          <span class="text-zinc-500 font-mono">{{ count }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-zinc-500">No category usage yet. Add your first snippet below.</p>
+      {% endif %}
     </div>
-    {% else %}
-    <div class="text-sm text-zinc-500">No recent notes yet. Create your first snippet below.</div>
-    {% endif %}
+
+    <div class="bg-zinc-900/40 border border-zinc-800 rounded-xl p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold text-zinc-200 uppercase tracking-wider">Recent Notes</h3>
+        <a href="#notes-section" class="text-xs text-zinc-400 hover:text-white transition-colors">Jump to notes</a>
+      </div>
+      {% if recent_notes %}
+      <div class="space-y-2">
+        {% for note in recent_notes %}
+        <div class="border border-zinc-800/70 rounded-md px-3 py-2 bg-zinc-950/40">
+          <div class="text-sm font-semibold text-zinc-100 truncate">{{ note.command }}</div>
+          <div class="text-xs text-zinc-500 mt-1">{{ note.category or 'Uncategorized' }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-zinc-500">No recent notes yet. Create your first snippet below.</p>
+      {% endif %}
+    </div>
   </div>
 </section>
 
@@ -125,21 +127,23 @@ Home - DevOps Notes Manager
             <!-- Description Editor -->
             <div class="space-y-2">
                 <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wide ml-1">Description & Notes</label>
-                <div id="description-editor" class="bg-zinc-950/80 rounded-lg border border-zinc-800 min-h-[120px] text-zinc-300 prose-invert shadow-inner focus-within:border-red-500/50 focus-within:ring-1 focus-within:ring-red-500/50 transition-all"></div>
+                <div id="description-editor" class="bg-zinc-950/80 rounded-lg text-zinc-300 prose-invert shadow-inner transition-all"></div>
                 <input type="hidden" name="description" id="description-input" required />
                 <p class="text-[11px] text-zinc-500">Add context, flags, and when to use this command.</p>
             </div>
             
             <!-- Footer Actions -->
-            <div class="flex flex-col sm:flex-row gap-4 items-end pt-2">
-                <div class="flex-1 w-full space-y-2">
+            <div class="pt-2 space-y-4">
+                <div class="space-y-2">
                     <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wide ml-1">Tags (Comma separated)</label>
                     <input name="tags" placeholder="network, db, production" class="w-full h-11 px-4 rounded-lg bg-zinc-950/80 border border-zinc-800 text-zinc-300 text-sm placeholder:text-zinc-600 focus:outline-none focus:border-red-500/50 focus:ring-1 focus:ring-red-500/50 transition-all shadow-inner" />
                     <p class="text-[11px] text-zinc-500">Tags power quick filtering and search.</p>
                 </div>
-                <button type="submit" class="w-full sm:w-auto px-6 h-11 bg-red-600 hover:bg-red-500 text-white text-sm font-semibold rounded-lg transition-all shadow-lg shadow-red-900/20 border border-transparent hover:border-red-400 hover:shadow-red-900/30 flex items-center justify-center gap-2">
-                    <span>Save Snippet</span>
-                </button>
+                <div class="flex justify-end">
+                    <button type="submit" class="w-full sm:w-auto px-6 h-11 bg-red-600 hover:bg-red-500 text-white text-sm font-semibold rounded-lg transition-all shadow-lg shadow-red-900/20 border border-transparent hover:border-red-400 hover:shadow-red-900/30 flex items-center justify-center gap-2">
+                        <span>Save Snippet</span>
+                    </button>
+                </div>
             </div>
        </form>
     </div>
@@ -221,7 +225,7 @@ Home - DevOps Notes Manager
   {% if notes %}
   <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" id="notesGrid">
     {% for note in notes %}
-    <div class="feature-card bg-zinc-900/70 border border-zinc-800 rounded-xl flex flex-col shadow-sm hover:border-zinc-700 hover:shadow-lg transition-all duration-300 group relative overflow-hidden ring-1 ring-white/0 hover:ring-white/5" data-category="{{ note.category|lower|default('other') }}">
+    <div class="feature-card bg-zinc-900/70 border border-zinc-800 rounded-xl flex flex-col shadow-sm hover:border-zinc-700 hover:shadow-lg transition-all duration-300 group relative overflow-hidden ring-1 ring-white/0 hover:ring-white/5" data-category="{{ note.category|lower|default('other') }}" data-id="{{ note.id }}">
         <!-- Subtle Top Highlight -->
         <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-red-500/0 via-red-500/50 to-red-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
         
@@ -296,6 +300,10 @@ Home - DevOps Notes Manager
     </div>
     {% endfor %}
   </div>
+  <div id="notesFilteredEmpty" class="hidden mt-6 text-center py-10 bg-zinc-900/40 border border-zinc-800 rounded-xl">
+    <p class="text-sm text-zinc-400">No notes match your current filters.</p>
+    <p class="text-xs text-zinc-500 mt-1">Try clearing search/category filters to see all notes.</p>
+  </div>
   {% else %}
   <div class="empty-state text-center py-16 bg-gradient-to-br from-zinc-900/50 to-zinc-950 rounded-2xl border border-zinc-800">
     <div class="max-w-md mx-auto px-6">
@@ -369,3 +377,4 @@ Home - DevOps Notes Manager
 <!-- Quill JS (Keep existing) -->
 <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
 {% endblock %}
+

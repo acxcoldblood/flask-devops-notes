@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Labs Admin | DevOps Notes Manager{% endblock %}
+
+{% block content %}
+<section class="space-y-6">
+  <div class="ui-card p-6">
+    <h1 class="text-2xl font-bold text-white">Labs Admin</h1>
+    <p class="text-zinc-400 mt-2">Create scenarios and define step-by-step questions with expected answers.</p>
+  </div>
+
+  <div class="ui-card p-5">
+    <h2 class="text-sm uppercase tracking-wider text-zinc-400 mb-4">Create Scenario</h2>
+    <form method="POST" action="{{ url_for('labs.admin_create_scenario') }}" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <input class="ui-input" name="title" placeholder="Scenario title" required>
+      <input class="ui-input" name="slug" placeholder="Slug (optional)">
+      <input class="ui-input" name="difficulty" placeholder="Difficulty (beginner/intermediate)" value="beginner">
+      <input class="ui-input" name="estimated_minutes" type="number" min="5" max="240" value="20">
+      <textarea class="ui-input md:col-span-2 !h-24 !py-3" name="description" placeholder="Scenario description"></textarea>
+      <button class="ui-btn ui-btn-primary w-fit">Create Scenario</button>
+    </form>
+  </div>
+
+  <div class="space-y-4">
+    {% for slug, scenario in scenarios.items() %}
+    <div class="ui-card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 class="text-white font-semibold">{{ scenario.title }}</h3>
+          <p class="text-xs text-zinc-500 mt-1">{{ slug }} | {{ scenario.difficulty }} | {{ scenario.estimated_minutes }} min | {{ 'active' if scenario.is_active else 'inactive' }}</p>
+        </div>
+        <form method="POST" action="{{ url_for('labs.admin_toggle_scenario', scenario_id=scenario.id) }}">
+          <button class="ui-btn ui-btn-ghost h-9">{{ 'Disable' if scenario.is_active else 'Enable' }}</button>
+        </form>
+      </div>
+
+      <div class="space-y-2 mb-4">
+        {% if scenario.tasks %}
+          {% for step in scenario.tasks %}
+          <div class="border border-zinc-800 rounded-md px-3 py-2 bg-zinc-950/40">
+            <div class="text-xs text-zinc-400">Step {{ step.step_order }} | {{ step.check_type }}</div>
+            <div class="text-sm text-zinc-200 mt-1">{{ step.instruction }}</div>
+            <div class="text-xs text-zinc-500 mt-1">Expected: {{ step.expected_answer }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-sm text-zinc-500">No steps yet.</div>
+        {% endif %}
+      </div>
+
+      <form method="POST" action="{{ url_for('labs.admin_create_step', scenario_id=scenario.id) }}" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <input class="ui-input" type="number" min="1" name="step_order" placeholder="Step order" required>
+        <select class="ui-select" name="check_type">
+          <option value="contains">stdout contains</option>
+          <option value="equals">stdout equals</option>
+          <option value="exit_code">exit code equals</option>
+          <option value="stderr_contains">stderr contains</option>
+        </select>
+        <textarea class="ui-input md:col-span-2 !h-20 !py-3" name="instruction" placeholder="Question / instruction" required></textarea>
+        <input class="ui-input md:col-span-2" name="expected_answer" placeholder="Expected answer/check value" required>
+        <input class="ui-input md:col-span-2" name="hint" placeholder="Hint (optional)">
+        <button class="ui-btn ui-btn-primary w-fit">Add Step</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+
