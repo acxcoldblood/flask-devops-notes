@@ -29,7 +29,7 @@ pipeline {
         stage('Provision Infrastructure (Terraform)') {
             steps {
                 withCredentials([
-                    usernamePassword(credentialsId: 'aws-credentials', usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY'),
+                    aws(credentialsId: 'aws-credentials', accessKeyVariable: 'AWS_ACCESS_KEY_ID', secretKeyVariable: 'AWS_SECRET_ACCESS_KEY'),
                     string(credentialsId: 'aws-region', variable: 'AWS_DEFAULT_REGION'),
                     string(credentialsId: 'terraform-domain', variable: 'TF_VAR_domain_name'),
                     string(credentialsId: 'terraform-db-password', variable: 'TF_VAR_db_password')
@@ -52,7 +52,7 @@ pipeline {
         stage('Build & Push Docker Image') {
             steps {
                 withCredentials([
-                    usernamePassword(credentialsId: 'aws-credentials', usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY'),
+                    aws(credentialsId: 'aws-credentials', accessKeyVariable: 'AWS_ACCESS_KEY_ID', secretKeyVariable: 'AWS_SECRET_ACCESS_KEY'),
                     string(credentialsId: 'aws-region', variable: 'AWS_DEFAULT_REGION')
                 ]) {
                     sh '''
@@ -74,7 +74,7 @@ pipeline {
         stage('Deploy Application (AWS SSM)') {
             steps {
                 withCredentials([
-                    usernamePassword(credentialsId: 'aws-credentials', usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY'),
+                    aws(credentialsId: 'aws-credentials', accessKeyVariable: 'AWS_ACCESS_KEY_ID', secretKeyVariable: 'AWS_SECRET_ACCESS_KEY'),
                     string(credentialsId: 'aws-region', variable: 'AWS_DEFAULT_REGION'),
                     string(credentialsId: 'flask-secret', variable: 'FLASK_SECRET'),
                     string(credentialsId: 'smtp-user', variable: 'SMTP_USER'),
