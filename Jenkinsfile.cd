@@ -96,13 +96,10 @@ export HOME="\${HOME:-/root}"
 cd \\$APP_DIR
 
 echo "1. Pulling latest configurations..."
-if [ ! -d "\\$APP_DIR/.git" ]; then
-  git clone ${GITHUB_REPO_URL} tmp_dir
-  mv tmp_dir/.git \\$APP_DIR/
-  rm -rf tmp_dir
+if [ ! -f "\\$APP_DIR/docker-compose.prod.yml" ]; then
+  echo "Missing \\$APP_DIR/docker-compose.prod.yml on instance. Bootstrap app files once before image-only deploy."
+  exit 1
 fi
-git -c safe.directory=\\$APP_DIR fetch origin main
-git -c safe.directory=\\$APP_DIR reset --hard origin/main
 
 echo "2. Authorising with ECR..."
 aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --username AWS --password-stdin ${ECR_REPO_URL}
